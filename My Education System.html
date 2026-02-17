@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpha Education System</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI, sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background: linear-gradient(-45deg,#0f2027,#203a43,#2c5364,#00c6ff);
+    background-size:400% 400%;
+    animation:gradient 12s ease infinite;
+    color:white;
+}
+
+@keyframes gradient{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+/* GLASS ORIGINAL */
+.glass{
+    background: rgba(255,255,255,0.07);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border:1px solid rgba(255,255,255,0.25);
+    border-radius:25px;
+    box-shadow:0 15px 50px rgba(0,0,0,0.6);
+    transition:0.4s;
+}
+
+.glass:hover{
+    transform:translateY(-5px);
+}
+
+.container{
+    width:90%;
+    max-width:1200px;
+    margin:auto;
+    padding:40px 0;
+}
+
+.center{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+/* LOGIN */
+.login-box{
+    width:350px;
+    padding:40px;
+    text-align:center;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border:none;
+    border-radius:10px;
+}
+
+button{
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.primary{
+    background:#00f2fe;
+}
+
+.logout{
+    background:red;
+    float:right;
+}
+
+/* TABLE */
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+th,td{
+    padding:12px;
+    border-bottom:1px solid rgba(255,255,255,0.2);
+}
+
+.action-btn{
+    padding:5px 10px;
+    margin-right:5px;
+    font-size:12px;
+}
+
+.edit{background:orange;}
+.delete{background:red;}
+
+footer{
+    text-align:center;
+    padding:20px;
+    margin-top:40px;
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SECTION -->
+<div id="loginSection" class="center">
+    <div class="glass login-box">
+        <h2>Login to Education System</h2>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <button class="primary" onclick="login()">Login</button>
+    </div>
+</div>
+
+<!-- MAIN SYSTEM -->
+<div id="mainSystem" style="display:none;">
+<div class="container">
+
+<button class="logout" onclick="logout()">Logout</button>
+<h1>🎓 My Education Background</h1>
+
+<div class="glass" style="padding:30px; margin-bottom:30px;">
+<form id="eduForm">
+<input type="text" id="level" placeholder="Level">
+<input type="text" id="school" placeholder="School">
+<input type="text" id="year" placeholder="Year">
+<button type="submit" class="primary">Save</button>
+</form>
+</div>
+
+<div class="glass" style="padding:30px;">
+<input type="text" id="search" placeholder="Search...">
+
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>School</th>
+<th>Year</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+</div>
+
+<footer class="glass">
+© 2026 mr_a.l.p.h.a_09 | Habeel Education System | Powered by html, CSS and Java script.
+</footer>
+
+</div>
+</div>
+
+<script>
+let editIndex=-1;
+let educationList=JSON.parse(localStorage.getItem("educationList"))||[];
+
+/* LOGIN SYSTEM */
+function login(){
+    const user=document.getElementById("username").value;
+    const pass=document.getElementById("password").value;
+
+    if(user==="admin" && pass==="1234"){
+        document.getElementById("loginSection").style.display="none";
+        document.getElementById("mainSystem").style.display="block";
+        renderTable(educationList);
+    }else{
+        alert("Wrong Username or Password");
+    }
+}
+
+function logout(){
+    document.getElementById("loginSection").style.display="flex";
+    document.getElementById("mainSystem").style.display="none";
+}
+
+/* EDUCATION SYSTEM */
+const form=document.getElementById("eduForm");
+const tableBody=document.getElementById("tableBody");
+const searchInput=document.getElementById("search");
+
+function saveData(){
+    localStorage.setItem("educationList",JSON.stringify(educationList));
+}
+
+function renderTable(data){
+    tableBody.innerHTML="";
+    data.forEach((edu,index)=>{
+        tableBody.innerHTML+=`
+        <tr>
+        <td>${edu.level}</td>
+        <td>${edu.school}</td>
+        <td>${edu.year}</td>
+        <td>
+        <button class="action-btn edit" onclick="editEdu(${index})">Edit</button>
+        <button class="action-btn delete" onclick="deleteEdu(${index})">Delete</button>
+        </td>
+        </tr>`;
+    });
+}
+
+form.addEventListener("submit",function(e){
+    e.preventDefault();
+    const level=document.getElementById("level").value;
+    const school=document.getElementById("school").value;
+    const year=document.getElementById("year").value;
+
+    if(editIndex===-1){
+        educationList.push({level,school,year});
+    }else{
+        educationList[editIndex]={level,school,year};
+        editIndex=-1;
+    }
+
+    saveData();
+    renderTable(educationList);
+    form.reset();
+});
+
+function editEdu(index){
+    const edu=educationList[index];
+    document.getElementById("level").value=edu.level;
+    document.getElementById("school").value=edu.school;
+    document.getElementById("year").value=edu.year;
+    editIndex=index;
+}
+
+function deleteEdu(index){
+    educationList.splice(index,1);
+    saveData();
+    renderTable(educationList);
+}
+
+searchInput.addEventListener("keyup",function(){
+    const value=searchInput.value.toLowerCase();
+    const filtered=educationList.filter(edu =>
+        edu.level.toLowerCase().includes(value) ||
+        edu.school.toLowerCase().includes(value) ||
+        edu.year.toLowerCase().includes(value)
+    );
+    renderTable(filtered);
+});
+</script>
+
+</body>
+</html>
